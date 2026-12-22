@@ -1,0 +1,12 @@
+#!/bin/sh
+set -e
+
+case "$1" in
+    configure)
+        if [ -x /usr/lib/statusbar/start-session ]; then
+            /usr/lib/statusbar/start-session || true
+        fi
+        ;;
+esac
+
+exit 0

@@ -1,6 +1,6 @@
 [package]
 name = "statusbar"
-version = "1.0.0"
+version = "1.0.1"
 edition = "2024"
 rust-version = "1.85"
 description = "System monitor in the Linux tray"
@@ -12,6 +12,7 @@ repository = "https://github.com/Nebugodanesser/StatusBar"
 maintainer = "Nebugodanesser <nebugodanesser@users.noreply.github.com>"
 copyright = "2026, StatusBar contributors"
 changelog = "debian/changelog"
+maintainer-scripts = "debian"
 section = "utils"
 priority = "optional"
 depends = "$auto"
@@ -19,6 +20,7 @@ recommends = "gnome-shell-extension-appindicator"
 extended-description = "A small system monitor that lives in the Linux system tray. It shows CPU load, memory use and root disk usage as compact gauge icons with a percentage label next to each icon, and lists all other local disks in its menu. It has no windows and no settings; an autostart entry starts it after login."
 assets = [
   ["target/release/statusbar", "usr/bin/", "755"],
+  ["packaging/start-session", "usr/lib/statusbar/", "755"],
   ["data/io.github.nebugodanesser.StatusBar.desktop", "usr/share/applications/", "644"],
   ["data/io.github.nebugodanesser.StatusBar-autostart.desktop", "etc/xdg/autostart/", "644"],
   ["data/io.github.nebugodanesser.StatusBar.metainfo.xml", "usr/share/metainfo/", "644"],
@@ -36,8 +38,10 @@ release = "1.fc45"
 summary = "System monitor in the Linux tray"
 license = "MIT"
 url = "https://github.com/Nebugodanesser/StatusBar"
+post_install_script = "packaging/rpm-post-install.sh"
 assets = [
   { source = "target/release/statusbar", dest = "/usr/bin/statusbar", mode = "755" },
+  { source = "packaging/start-session", dest = "/usr/lib/statusbar/start-session", mode = "755" },
   { source = "data/io.github.nebugodanesser.StatusBar.desktop", dest = "/usr/share/applications/io.github.nebugodanesser.StatusBar.desktop", mode = "644" },
   { source = "data/io.github.nebugodanesser.StatusBar-autostart.desktop", dest = "/etc/xdg/autostart/io.github.nebugodanesser.StatusBar-autostart.desktop", mode = "644" },
   { source = "data/io.github.nebugodanesser.StatusBar.metainfo.xml", dest = "/usr/share/metainfo/io.github.nebugodanesser.StatusBar.metainfo.xml", mode = "644" },

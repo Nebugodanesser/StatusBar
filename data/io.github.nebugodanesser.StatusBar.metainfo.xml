@@ -100,6 +100,11 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.1" date="2026-12-22" type="stable">
+      <description>
+        <p>Start StatusBar immediately after package installation or upgrade when an active local graphical user session is available, while keeping the existing autostart entry for later logins.</p>
+      </description>
+    </release>
     <release version="1.0.0" date="2026-12-22" type="stable">
       <description>
         <p>First release: three tray gauges for CPU, memory and root disk usage with percentage labels, a menu with readings and other local disks, colour thresholds, automatic startup, and six interface languages.</p>

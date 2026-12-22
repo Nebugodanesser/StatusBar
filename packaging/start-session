@@ -1,0 +1,150 @@
+#!/bin/sh
+# Start StatusBar in an active local graphical user session.
+#
+# Called by the package maintainer scripts after installation or upgrade. It
+# must never fail a package transaction: every problem, including a missing
+# graphical session, ends in a quiet exit 0.
+
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+
+BIN=/usr/bin/statusbar
+
+[ -x "$BIN" ] || exit 0
+[ "$(id -u)" -eq 0 ] || exit 0
+command -v loginctl >/dev/null 2>&1 || exit 0
+command -v runuser >/dev/null 2>&1 || exit 0
+
+preferred=""
+preferred_uid=""
+preferred_name=""
+fallback=""
+fallback_uid=""
+fallback_name=""
+
+# Prefer SUDO_USER's active local graphical session, otherwise use the first
+# active local graphical session. Remote, inactive, greeter and non-graphical
+# sessions are ignored.
+for sid in $(loginctl list-sessions --no-legend 2>/dev/null | awk '{print $1}'); do
+    uid=$(loginctl show-session "$sid" -p User --value 2>/dev/null) || continue
+    name=$(loginctl show-session "$sid" -p Name --value 2>/dev/null) || continue
+    type=$(loginctl show-session "$sid" -p Type --value 2>/dev/null) || continue
+    active=$(loginctl show-session "$sid" -p Active --value 2>/dev/null) || continue
+    remote=$(loginctl show-session "$sid" -p Remote --value 2>/dev/null) || continue
+    class=$(loginctl show-session "$sid" -p Class --value 2>/dev/null) || continue
+
+    [ -n "$uid" ] && [ -n "$name" ] || continue
+    [ "$uid" != 0 ] || continue
+    [ "$remote" = no ] || continue
+    [ "$class" = user ] || continue
+    [ "$active" = yes ] || continue
+    case "$type" in
+        wayland|x11) ;;
+        *) continue ;;
+    esac
+
+    if [ -n "${SUDO_USER:-}" ] && [ "$name" = "$SUDO_USER" ]; then
+        preferred="$sid"
+        preferred_uid="$uid"
+        preferred_name="$name"
+        break
+    fi
+    if [ -z "$fallback" ]; then
+        fallback="$sid"
+        fallback_uid="$uid"
+        fallback_name="$name"
+    fi
+done
+
+if [ -n "$preferred" ]; then
+    uid="$preferred_uid"
+    name="$preferred_name"
+elif [ -n "$fallback" ]; then
+    uid="$fallback_uid"
+    name="$fallback_name"
+else
+    exit 0
+fi
+
+runtime="/run/user/$uid"
+[ -d "$runtime" ] || exit 0
+[ -S "$runtime/bus" ] || exit 0
+
+home=$(getent passwd "$uid" 2>/dev/null | awk -F: '{print $6}')
+[ -n "$home" ] || home="/home/$name"
+
+# Keep an already running instance; it will pick up the new binary on the next
+# launch, and the single-instance lock protects against duplicates anyway.
+if command -v pgrep >/dev/null 2>&1 && pgrep -u "$uid" -x statusbar >/dev/null 2>&1; then
+    exit 0
+fi
+
+# Read the user's locale and desktop variables from the user manager, which is
+# the common place for them on both Wayland and X11 sessions.
+mgr_env=$(runuser -u "$name" -- env -i \
+    "HOME=$home" "USER=$name" "LOGNAME=$name" \
+    "PATH=/usr/local/bin:/usr/bin:/bin" \
+    "XDG_RUNTIME_DIR=$runtime" \
+    "DBUS_SESSION_BUS_ADDRESS=unix:path=$runtime/bus" \
+    systemctl --user show-environment 2>/dev/null) || mgr_env=""
+
+is_session_var() {
+    case "$1" in
+        LANG=*|LANGUAGE=*|LC_ALL=*|LC_MESSAGES=*|LC_CTYPE=*|XDG_CURRENT_DESKTOP=*|XDG_SESSION_TYPE=*|DISPLAY=*|WAYLAND_DISPLAY=*)
+            return 0
+            ;;
+    esac
+    return 1
+}
+
+# Preferred path: a transient user service, detached from the package manager
+# transaction and tied to the user's systemd manager and graphical session.
+if command -v systemd-run >/dev/null 2>&1; then
+    set -- systemd-run --user --quiet --collect \
+        --description="StatusBar tray monitor" \
+        "--setenv=HOME=$home" "--setenv=USER=$name" "--setenv=LOGNAME=$name" \
+        "--setenv=XDG_RUNTIME_DIR=$runtime" \
+        "--setenv=DBUS_SESSION_BUS_ADDRESS=unix:path=$runtime/bus"
+    while IFS= read -r line; do
+        if is_session_var "$line"; then
+            set -- "$@" "--setenv=$line"
+        fi
+    done <<EOF
+$mgr_env
+EOF
+    set -- "$@" "$BIN"
+    if runuser -u "$name" -- env -i \
+        "HOME=$home" "USER=$name" "LOGNAME=$name" \
+        "PATH=/usr/local/bin:/usr/bin:/bin" \
+        "XDG_RUNTIME_DIR=$runtime" \
+        "DBUS_SESSION_BUS_ADDRESS=unix:path=$runtime/bus" \
+        "$@" >/dev/null 2>&1; then
+        exit 0
+    fi
+fi
+
+# Fallback: start a detached process in its own session as the user.
+set -- env -i \
+    "HOME=$home" "USER=$name" "LOGNAME=$name" \
+    "PATH=/usr/local/bin:/usr/bin:/bin" \
+    "XDG_RUNTIME_DIR=$runtime" \
+    "DBUS_SESSION_BUS_ADDRESS=unix:path=$runtime/bus"
+while IFS= read -r line; do
+    if is_session_var "$line"; then
+        set -- "$@" "$line"
+    fi
+done <<EOF
+$mgr_env
+EOF
+set -- "$@" "$BIN"
+# setpriv execs the monitor directly, so no root helper process stays as its
+# parent. Fall back to runuser only when setpriv is unavailable.
+if command -v setpriv >/dev/null 2>&1; then
+    gid=$(id -g "$name" 2>/dev/null)
+    if [ -n "$gid" ]; then
+        setsid setpriv --reuid="$uid" --regid="$gid" --init-groups -- "$@" </dev/null >/dev/null 2>&1 &
+        exit 0
+    fi
+fi
+runuser -u "$name" -- setsid "$@" </dev/null >/dev/null 2>&1 &
+exit 0

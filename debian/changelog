@@ -1,3 +1,11 @@
+statusbar (1.0.1) unstable; urgency=medium
+
+  * Start StatusBar automatically after package installation or upgrade when
+    an active local graphical user session is available.
+  * Add the shared start-session helper to both packages and to make install.
+
+ -- Nebugodanesser <nebugodanesser@users.noreply.github.com>  Tue, 22 Dec 2026 14:25:00 +0000
+
 statusbar (1.0.0) unstable; urgency=medium
 
   * Initial release.

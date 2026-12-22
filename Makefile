@@ -6,6 +6,7 @@ AUTOSTARTDIR ?= /etc/xdg/autostart
 ICONDIR ?= $(DATADIR)/icons/hicolor/scalable/apps
 METAINFODIR ?= $(DATADIR)/metainfo
 LOCALEDIR ?= $(DATADIR)/statusbar/locales
+LIBDIR ?= $(PREFIX)/lib/statusbar
 
 APP_ID := io.github.nebugodanesser.StatusBar
 BINARY := target/release/statusbar
@@ -32,6 +33,7 @@ rpm: build
 install:
 	@test -x $(BINARY) || { echo "error: $(BINARY) not found; run 'make build' first" >&2; exit 1; }
 	install -Dm755 $(BINARY) $(DESTDIR)$(BINDIR)/statusbar
+	install -Dm755 packaging/start-session $(DESTDIR)$(LIBDIR)/start-session
 	install -Dm644 data/$(APP_ID).desktop $(DESTDIR)$(APPDIR)/$(APP_ID).desktop
 	install -Dm644 data/$(APP_ID)-autostart.desktop $(DESTDIR)$(AUTOSTARTDIR)/$(APP_ID)-autostart.desktop
 	install -Dm644 data/$(APP_ID).metainfo.xml $(DESTDIR)$(METAINFODIR)/$(APP_ID).metainfo.xml
@@ -48,6 +50,8 @@ install:
 
 uninstall:
 	rm -f $(DESTDIR)$(BINDIR)/statusbar
+	rm -f $(DESTDIR)$(LIBDIR)/start-session
+	-rmdir $(DESTDIR)$(LIBDIR) 2>/dev/null || true
 	rm -f $(DESTDIR)$(APPDIR)/$(APP_ID).desktop
 	rm -f $(DESTDIR)$(AUTOSTARTDIR)/$(APP_ID)-autostart.desktop
 	rm -f $(DESTDIR)$(METAINFODIR)/$(APP_ID).metainfo.xml

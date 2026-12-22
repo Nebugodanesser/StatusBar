@@ -10,7 +10,7 @@ StatusBar puts three compact gauge icons in the system tray: CPU load, memory
 use and root disk fullness. Each gauge fills up, changes colour from green to
 red as the load grows, and carries a percentage label. Click an icon for live
 readings, the other local disks and Quit. No windows, no settings, and it starts
-automatically after login.
+automatically with the package install and after every login.
 
 [![Rust](https://img.shields.io/badge/Rust-1.85%2B-b7410e?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![Linux](https://img.shields.io/badge/Linux-tray-2b2b2b?logo=linux&logoColor=white)](#requirements)
@@ -38,8 +38,9 @@ automatically after login.
   of every other mounted local disk, and Quit.
 - **Every local disk** — `/` is always in the tray; other mounted local
   partitions are listed in the menu with their percentage and used/total size.
-- **Automatic startup** — the package installs an XDG autostart entry, so
-  StatusBar starts with the desktop session.
+- **Automatic startup** — the package starts StatusBar immediately after
+  installation or upgrade when an active graphical session is available, and an
+  XDG autostart entry starts it on every later login.
 - **Single background instance** — launching it again does nothing; stop it
   from the menu or with `statusbar --quit`.
 - **Six languages** — English, Russian, Simplified Chinese, Spanish, French and
@@ -114,6 +115,7 @@ sudo make install
 This installs:
 
 - `statusbar` into `/usr/local/bin`
+- the session launcher into `/usr/local/lib/statusbar/start-session`
 - the desktop entry into `/usr/local/share/applications`
 - the autostart entry into `/etc/xdg/autostart`
 - AppStream metadata into `/usr/local/share/metainfo`
@@ -127,9 +129,12 @@ sudo make install PREFIX=/usr
 make install DESTDIR="$PWD/pkgroot" PREFIX=/usr
 ```
 
-After installing, run `statusbar` (or launch **StatusBar** from the app grid) to
-start it now. From the next login the entry in `/etc/xdg/autostart` starts it
-automatically.
+After `make install`, run `statusbar` (or launch **StatusBar** from the app grid)
+to start it now. From the next login the entry in `/etc/xdg/autostart` starts it
+automatically. The `.deb` and `.rpm` packages also run `start-session` from
+their post-install script, so installing or upgrading the package starts
+StatusBar in the active graphical session right away; on a headless or remote
+install it simply waits for the next graphical login.
 
 Uninstall with:
 
@@ -286,8 +291,13 @@ test suite checks that all six bundled files contain the same keys.
   to shut down cleanly. The socket is removed on exit and the lock is released
   for the next start.
 - **Startup** — `/etc/xdg/autostart/io.github.nebugodanesser.StatusBar-autostart.desktop`
-  starts `statusbar` with a short delay after login. There is no system-wide
-  daemon and no service running outside the user session.
+  starts `statusbar` with a short delay after login. The `.deb` `postinst` and
+  `.rpm` `%post` scripts call `/usr/lib/statusbar/start-session`, which finds an
+  active local Wayland or X11 session with `loginctl` and starts `statusbar` as
+  that user through a transient `systemd --user` service. A session is required
+  for the launch; exports and headless installs exit quietly, and a running
+  instance is left alone. There is no system-wide daemon and no service running
+  outside the user session.
 
 StatusBar does not write any settings or history. Custom translation files are
 the only optional files it reads from the user's configuration directory.
@@ -301,12 +311,14 @@ cargo install cargo-deb
 make deb
 ```
 
-The `.deb` is written to `target/debian/statusbar_1.0.0-1_amd64.deb`. It
-installs the binary, desktop entry, autostart entry, AppStream metadata, icon
-and translations, and recommends `gnome-shell-extension-appindicator`:
+The `.deb` is written to `target/debian/statusbar_1.0.1-1_amd64.deb`. It
+installs the binary, session launcher, desktop entry, autostart entry, AppStream
+metadata, icon and translations, recommends `gnome-shell-extension-appindicator`
+and ships a `postinst` script that starts StatusBar in the active graphical
+session:
 
 ```bash
-sudo apt install ./statusbar_1.0.0-1_amd64.deb
+sudo apt install ./statusbar_1.0.1-1_amd64.deb
 ```
 
 An RPM package can be built with
@@ -318,11 +330,12 @@ make rpm
 ```
 
 The `.rpm` is written to
-`target/generate-rpm/statusbar-1.0.0-1.fc45.x86_64.rpm`, with the same files
-and the AppIndicator extension as a weak dependency:
+`target/generate-rpm/statusbar-1.0.1-1.fc45.x86_64.rpm`, with the same files,
+the AppIndicator extension as a weak dependency and a `%post` scriptlet that
+starts StatusBar in the active graphical session:
 
 ```bash
-sudo dnf install ./statusbar-1.0.0-1.fc45.x86_64.rpm
+sudo dnf install ./statusbar-1.0.1-1.fc45.x86_64.rpm
 ```
 
 The Debian and RPM metadata live in `[package.metadata.deb]` and
