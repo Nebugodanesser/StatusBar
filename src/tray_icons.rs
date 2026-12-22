@@ -153,7 +153,9 @@ fn draw_disk(pixmap: &mut Pixmap, transform: Transform, level: f32, percent: u8)
     fill_circle(pixmap, transform, 32.0, 32.0, 19.5, WINDOW);
     if percent > 0 {
         let window = circle_path(32.0, 32.0, 19.5);
-        let top = 32.0 + 19.5 * (1.0 - level);
+        // The circular window spans y = 12.5..51.5, so the fill rises from
+        // its bottom edge to its top edge as the percentage goes 0 -> 100.
+        let top = 12.5 + 39.0 * (1.0 - level);
         fill_clipped(
             pixmap,
             transform,
@@ -307,11 +309,13 @@ mod tests {
         assert_eq!(level_color(100), (255, 82, 70));
     }
 
-    fn centre_pixel(icon: &ksni::Icon) -> &[u8] {
-        let x = icon.width / 2;
-        let y = icon.height / 2;
+    fn pixel_at(icon: &ksni::Icon, x: i32, y: i32) -> &[u8] {
         let offset = ((y * icon.width + x) * 4) as usize;
         &icon.data[offset..offset + 4]
+    }
+
+    fn centre_pixel(icon: &ksni::Icon) -> &[u8] {
+        pixel_at(icon, icon.width / 2, icon.height / 2)
     }
 
     #[test]
@@ -343,5 +347,29 @@ mod tests {
         assert!(fill[3] < 140, "pixel: {fill:?}");
         // The hub itself stays in the pale base colour.
         assert!(pixel[1] > 150 && pixel[2] > 150);
+    }
+
+    #[test]
+    fn disk_gauge_fills_the_whole_circular_window() {
+        // 94 % must reach the top of the window, not stop near the centre.
+        let high = &gauge_icons(MetricKind::Disk, 94)[3];
+        let above_hub = pixel_at(high, 16, 9);
+        assert!(
+            above_hub[1] > 220 && above_hub[2] < 140 && above_hub[3] < 140,
+            "pixel: {above_hub:?}"
+        );
+
+        // At half load the same spot above the hub is still the dark window.
+        let half = &gauge_icons(MetricKind::Disk, 50)[3];
+        let upper = pixel_at(half, 16, 9);
+        assert!(upper[2] < 60, "pixel: {upper:?}");
+
+        // A full disk fills the window right up to its top edge.
+        let full = &gauge_icons(MetricKind::Disk, 100)[3];
+        let top = pixel_at(full, 16, 7);
+        assert!(
+            top[1] > 220 && top[2] < 140 && top[3] < 140,
+            "pixel: {top:?}"
+        );
     }
 }
