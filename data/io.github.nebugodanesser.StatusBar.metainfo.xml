@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.nebugodanesser.StatusBar</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>StatusBar</name>
+  <summary>System monitor in the Linux tray</summary>
+  <summary xml:lang="ru">Системный монитор в трее Linux</summary>
+  <summary xml:lang="zh_CN">Linux 托盘系统监视器</summary>
+  <summary xml:lang="es">Monitor del sistema en la bandeja de Linux</summary>
+  <summary xml:lang="fr">Moniteur système dans la zone de notification Linux</summary>
+  <summary xml:lang="de">Systemmonitor in der Linux-Systemleiste</summary>
+  <description>
+    <p>
+      StatusBar shows the current CPU load, memory usage and root disk usage as
+      three compact gauge icons in the system tray. Each icon has a fill level
+      and a percentage label next to it, and changes colour from green to amber
+      and red as the load grows.
+    </p>
+    <p>
+      Clicking an icon opens a small menu with the current CPU, memory and disk
+      readings, a list of every other mounted local disk, and a Quit item.
+      StatusBar has no windows and no settings; it starts automatically after
+      login, runs as a single background instance and remembers no user data.
+    </p>
+    <p>
+      The interface is available in English, Russian, Simplified Chinese,
+      Spanish, French and German, with English as the fallback.
+    </p>
+    <p xml:lang="ru">
+      StatusBar показывает загрузку процессора, использование памяти и
+      заполненность корневого диска тремя компактными иконками-шкалами в
+      системном трее. У каждой иконки есть уровень заполнения и подпись с
+      процентом, а цвет меняется с зелёного на янтарный и красный по мере роста
+      нагрузки. Щелчок по иконке открывает небольшое меню с текущими
+      показателями ЦП, памяти и дисков, списком остальных смонтированных
+      локальных разделов и пунктом «Выход». У StatusBar нет окон и настроек:
+      программа запускается автоматически после входа в систему, работает в
+      одном фоновом экземпляре и не хранит пользовательских данных. Интерфейс
+      доступен на английском, русском, упрощённом китайском, испанском,
+      французском и немецком языках; язык по умолчанию — английский.
+    </p>
+    <p xml:lang="zh_CN">
+      StatusBar 在系统托盘中用三个紧凑的仪表图标显示当前 CPU 负载、内存使用率和根磁盘占用。每个图标都有填充高度和旁边的百分比标签，并随负载增加从绿色变为琥珀色和红色。单击图标会打开一个小菜单，显示当前 CPU、内存和磁盘数据、其他已挂载本地磁盘的列表以及“退出”项。StatusBar 没有窗口和设置；登录后自动启动，以单个后台实例运行，不保存用户数据。界面提供英语、俄语、简体中文、西班牙语、法语和德语，默认使用英语。
+    </p>
+    <p xml:lang="es">
+      StatusBar muestra la carga actual de la CPU, el uso de memoria y la
+      ocupación del disco raíz mediante tres iconos de indicador compactos en
+      la bandeja del sistema. Cada icono tiene un nivel de llenado y una
+      etiqueta de porcentaje a su lado, y cambia de verde a ámbar y rojo a
+      medida que aumenta la carga. Al hacer clic en un icono se abre un menú
+      pequeño con las lecturas actuales de CPU, memoria y disco, una lista de
+      los demás discos locales montados y la opción Salir. StatusBar no tiene
+      ventanas ni ajustes; se inicia automáticamente al iniciar sesión, se
+      ejecuta como una única instancia en segundo plano y no guarda datos del
+      usuario. La interfaz está disponible en inglés, ruso, chino simplificado,
+      español, francés y alemán, con el inglés como idioma predeterminado.
+    </p>
+    <p xml:lang="fr">
+      StatusBar affiche la charge actuelle du processeur, l’utilisation de la
+      mémoire et l’occupation du disque racine avec trois icônes de jauge
+      compactes dans la zone de notification. Chaque icône possède un niveau de
+      remplissage et une étiquette de pourcentage à côté, et passe du vert à
+      l’ambre puis au rouge à mesure que la charge augmente. Un clic sur une
+      icône ouvre un petit menu avec les valeurs actuelles du processeur, de la
+      mémoire et des disques, la liste des autres disques locaux montés et
+      l’élément Quitter. StatusBar n’a ni fenêtre ni réglages : il démarre
+      automatiquement après l’ouverture de session, s’exécute comme une seule
+      instance en arrière-plan et ne conserve aucune donnée utilisateur.
+      L’interface est disponible en anglais, russe, chinois simplifié,
+      espagnol, français et allemand, avec l’anglais par défaut.
+    </p>
+    <p xml:lang="de">
+      StatusBar zeigt die aktuelle CPU-Auslastung, die Speichernutzung und die
+      Belegung des Wurzeldateisystems mit drei kompakten Skalensymbolen in der
+      Systemleiste. Jedes Symbol hat einen Füllstand und eine Prozentangabe
+      daneben und wechselt mit steigender Last von Grün über Bernstein zu Rot.
+      Ein Klick auf ein Symbol öffnet ein kleines Menü mit den aktuellen
+      Werten für CPU, Arbeitsspeicher und Datenträger, einer Liste aller
+      weiteren eingebundenen lokalen Datenträger und dem Eintrag Beenden.
+      StatusBar hat keine Fenster und keine Einstellungen; sie startet nach der
+      Anmeldung automatisch, läuft als einzelne Hintergrundinstanz und
+      speichert keine Benutzerdaten. Die Oberfläche ist auf Englisch,
+      Russisch, vereinfachtem Chinesisch, Spanisch, Französisch und Deutsch
+      verfügbar; Englisch ist die Standardsprache.
+    </p>
+  </description>
+  <url type="homepage">https://github.com/Nebugodanesser/StatusBar</url>
+  <url type="bugtracker">https://github.com/Nebugodanesser/StatusBar/issues</url>
+  <launchable type="desktop-id">io.github.nebugodanesser.StatusBar.desktop</launchable>
+  <provides>
+    <binary>statusbar</binary>
+  </provides>
+  <categories>
+    <category>System</category>
+    <category>Monitor</category>
+  </categories>
+  <developer id="io.github.nebugodanesser">
+    <name>StatusBar contributors</name>
+  </developer>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-22" type="stable">
+      <description>
+        <p>First release: three tray gauges for CPU, memory and root disk usage with percentage labels, a menu with readings and other local disks, colour thresholds, automatic startup, and six interface languages.</p>
+      </description>
+    </release>
+  </releases>
+</component>

@@ -1,0 +1,65 @@
+[package]
+name = "statusbar"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.85"
+description = "System monitor in the Linux tray"
+license = "MIT"
+authors = ["Nebugodanesser"]
+repository = "https://github.com/Nebugodanesser/StatusBar"
+
+[package.metadata.deb]
+maintainer = "Nebugodanesser <nebugodanesser@users.noreply.github.com>"
+copyright = "2026, StatusBar contributors"
+changelog = "debian/changelog"
+section = "utils"
+priority = "optional"
+depends = "$auto"
+recommends = "gnome-shell-extension-appindicator"
+extended-description = "A small system monitor that lives in the Linux system tray. It shows CPU load, memory use and root disk usage as compact gauge icons with a percentage label next to each icon, and lists all other local disks in its menu. It has no windows and no settings; an autostart entry starts it after login."
+assets = [
+  ["target/release/statusbar", "usr/bin/", "755"],
+  ["data/io.github.nebugodanesser.StatusBar.desktop", "usr/share/applications/", "644"],
+  ["data/io.github.nebugodanesser.StatusBar-autostart.desktop", "etc/xdg/autostart/", "644"],
+  ["data/io.github.nebugodanesser.StatusBar.metainfo.xml", "usr/share/metainfo/", "644"],
+  ["assets/icons/scalable/apps/io.github.nebugodanesser.StatusBar.svg", "usr/share/icons/hicolor/scalable/apps/", "644"],
+  ["locales/en.toml", "usr/share/statusbar/locales/", "644"],
+  ["locales/ru.toml", "usr/share/statusbar/locales/", "644"],
+  ["locales/zh_CN.toml", "usr/share/statusbar/locales/", "644"],
+  ["locales/es.toml", "usr/share/statusbar/locales/", "644"],
+  ["locales/fr.toml", "usr/share/statusbar/locales/", "644"],
+  ["locales/de.toml", "usr/share/statusbar/locales/", "644"],
+]
+
+[package.metadata.generate-rpm]
+release = "1.fc45"
+summary = "System monitor in the Linux tray"
+license = "MIT"
+url = "https://github.com/Nebugodanesser/StatusBar"
+assets = [
+  { source = "target/release/statusbar", dest = "/usr/bin/statusbar", mode = "755" },
+  { source = "data/io.github.nebugodanesser.StatusBar.desktop", dest = "/usr/share/applications/io.github.nebugodanesser.StatusBar.desktop", mode = "644" },
+  { source = "data/io.github.nebugodanesser.StatusBar-autostart.desktop", dest = "/etc/xdg/autostart/io.github.nebugodanesser.StatusBar-autostart.desktop", mode = "644" },
+  { source = "data/io.github.nebugodanesser.StatusBar.metainfo.xml", dest = "/usr/share/metainfo/io.github.nebugodanesser.StatusBar.metainfo.xml", mode = "644" },
+  { source = "assets/icons/scalable/apps/io.github.nebugodanesser.StatusBar.svg", dest = "/usr/share/icons/hicolor/scalable/apps/io.github.nebugodanesser.StatusBar.svg", mode = "644" },
+  { source = "locales/en.toml", dest = "/usr/share/statusbar/locales/en.toml", mode = "644" },
+  { source = "locales/ru.toml", dest = "/usr/share/statusbar/locales/ru.toml", mode = "644" },
+  { source = "locales/zh_CN.toml", dest = "/usr/share/statusbar/locales/zh_CN.toml", mode = "644" },
+  { source = "locales/es.toml", dest = "/usr/share/statusbar/locales/es.toml", mode = "644" },
+  { source = "locales/fr.toml", dest = "/usr/share/statusbar/locales/fr.toml", mode = "644" },
+  { source = "locales/de.toml", dest = "/usr/share/statusbar/locales/de.toml", mode = "644" },
+  { source = "LICENSE", dest = "/usr/share/licenses/statusbar/LICENSE", mode = "644", doc = true },
+]
+
+[package.metadata.generate-rpm.recommends]
+gnome-shell-extension-appindicator = "*"
+
+[dependencies]
+ksni = { version = "0.3", features = ["ayatana", "blocking"] }
+libc = "0.2"
+tiny-skia = { version = "0.12", default-features = false, features = ["std", "simd"] }
+toml = "1"
+
+[profile.release]
+opt-level = 3
+strip = true

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2e3748"/>
+      <stop offset="1" stop-color="#12161f"/>
+    </linearGradient>
+    <linearGradient id="cpu" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#149e94"/>
+      <stop offset="1" stop-color="#45e0d2"/>
+    </linearGradient>
+    <linearGradient id="ram" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#d9822b"/>
+      <stop offset="1" stop-color="#ffd166"/>
+    </linearGradient>
+    <linearGradient id="disk" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#cf4a48"/>
+      <stop offset="1" stop-color="#ff8f87"/>
+    </linearGradient>
+    <clipPath id="track1">
+      <rect x="27" y="28" width="20" height="72" rx="10"/>
+    </clipPath>
+    <clipPath id="track2">
+      <rect x="54" y="28" width="20" height="72" rx="10"/>
+    </clipPath>
+    <clipPath id="track3">
+      <rect x="81" y="28" width="20" height="72" rx="10"/>
+    </clipPath>
+  </defs>
+  <rect x="8" y="8" width="112" height="112" rx="27" fill="url(#background)"/>
+  <rect x="8.75" y="8.75" width="110.5" height="110.5" rx="26.25" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5"/>
+  <rect x="27" y="28" width="20" height="72" rx="10" fill="#0a0e15" fill-opacity="0.72"/>
+  <rect x="54" y="28" width="20" height="72" rx="10" fill="#0a0e15" fill-opacity="0.72"/>
+  <rect x="81" y="28" width="20" height="72" rx="10" fill="#0a0e15" fill-opacity="0.72"/>
+  <g clip-path="url(#track1)">
+    <rect x="27" y="68" width="20" height="40" fill="url(#cpu)"/>
+  </g>
+  <g clip-path="url(#track2)">
+    <rect x="54" y="57" width="20" height="50" fill="url(#ram)"/>
+  </g>
+  <g clip-path="url(#track3)">
+    <rect x="81" y="44" width="20" height="64" fill="url(#disk)"/>
+  </g>
+  <rect x="27" y="28" width="20" height="72" rx="10" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+  <rect x="54" y="28" width="20" height="72" rx="10" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+  <rect x="81" y="28" width="20" height="72" rx="10" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1.5"/>
+</svg>

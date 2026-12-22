@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=StatusBar
+Comment=System tray monitor for CPU, memory and disk
+Comment[ru]=Монитор загрузки ЦП, памяти и дисков в системном трее
+Comment[zh_CN]=系统托盘中的 CPU、内存和磁盘监视器
+Comment[es]=Monitor de CPU, memoria y disco en la bandeja del sistema
+Comment[fr]=Moniteur du processeur, de la mémoire et des disques dans la zone de notification
+Comment[de]=Systemleisten-Monitor für CPU, Arbeitsspeicher und Datenträger
+Exec=statusbar
+Icon=io.github.nebugodanesser.StatusBar
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3
