@@ -107,25 +107,37 @@ fn run_daemon(i18n: &I18n) -> ExitCode {
     }
 
     let mut sampler = CpuSampler::new();
-    let snapshot = Snapshot::initial(&mut sampler);
-    let handles = match tray::spawn(snapshot, i18n.clone(), tx.clone()) {
-        Ok(handles) => handles,
-        Err(error) => {
-            eprintln!(
-                "statusbar: {}",
-                i18n.tf("cli_tray_failed", &[("error", error.to_string())])
-            );
-            return ExitCode::FAILURE;
-        }
-    };
+    let mut snapshot = Snapshot::initial(&mut sampler);
+    let mut handles: Vec<tray::TrayHandle> = Vec::new();
+    tray::watch_watcher(tx.clone());
 
     loop {
         match rx.recv_timeout(Duration::from_secs(1)) {
             Ok(Command::Quit) => break,
+            Ok(Command::WatcherAvailable(true)) if handles.is_empty() => {
+                match tray::spawn(snapshot.clone(), i18n.clone(), tx.clone()) {
+                    Ok(spawned) => handles = spawned,
+                    Err(error) => {
+                        eprintln!(
+                            "statusbar: {}",
+                            i18n.tf("cli_tray_failed", &[("error", error.to_string())])
+                        );
+                        return ExitCode::FAILURE;
+                    }
+                }
+            }
+            Ok(Command::WatcherAvailable(false)) if !handles.is_empty() => {
+                for handle in handles.drain(..) {
+                    handle.shutdown().wait();
+                }
+            }
+            Ok(Command::WatcherAvailable(_)) => {}
             Err(RecvTimeoutError::Disconnected) => break,
             Err(RecvTimeoutError::Timeout) => {
-                let snapshot = Snapshot::refresh(&mut sampler);
-                tray::update(&handles, snapshot);
+                snapshot = Snapshot::refresh(&mut sampler);
+                if !handles.is_empty() {
+                    tray::update(&handles, snapshot.clone());
+                }
             }
         }
     }

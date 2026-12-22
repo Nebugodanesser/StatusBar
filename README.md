@@ -284,7 +284,11 @@ test suite checks that all six bundled files contain the same keys.
   `statusbar-memory`, `statusbar-disk`) are published over D-Bus with
   `ksni`. Gauges are vector drawings rendered by `tiny-skia` at 16, 22, 24, 32,
   48 and 64 pixels and sent as ARGB32 pixmaps. The percentage label uses
-  `XAyatanaLabel` with the guide `100%`; the menu opens on activate.
+  `XAyatanaLabel` with the guide `100%`; the menu opens on activate. Items are
+  registered one at a time in reverse panel order because GNOME Shell inserts
+  each new AppIndicator at the same index; if the StatusNotifierWatcher
+  restarts, the items are recreated sequentially so CPU, memory and disk stay
+  left-to-right in order across reboots and extension reloads.
 - **Single instance** — a per-user `flock` lock in `$XDG_RUNTIME_DIR` (or a
   private directory in `/tmp` when it is unset) guards the tray. A small Unix
   socket in the same directory lets `statusbar --quit` ask the running instance
@@ -311,14 +315,14 @@ cargo install cargo-deb
 make deb
 ```
 
-The `.deb` is written to `target/debian/statusbar_1.0.1-1_amd64.deb`. It
+The `.deb` is written to `target/debian/statusbar_1.0.2-1_amd64.deb`. It
 installs the binary, session launcher, desktop entry, autostart entry, AppStream
 metadata, icon and translations, recommends `gnome-shell-extension-appindicator`
 and ships a `postinst` script that starts StatusBar in the active graphical
 session:
 
 ```bash
-sudo apt install ./statusbar_1.0.1-1_amd64.deb
+sudo apt install ./statusbar_1.0.2-1_amd64.deb
 ```
 
 An RPM package can be built with
@@ -330,12 +334,12 @@ make rpm
 ```
 
 The `.rpm` is written to
-`target/generate-rpm/statusbar-1.0.1-1.fc45.x86_64.rpm`, with the same files,
+`target/generate-rpm/statusbar-1.0.2-1.fc45.x86_64.rpm`, with the same files,
 the AppIndicator extension as a weak dependency and a `%post` scriptlet that
 starts StatusBar in the active graphical session:
 
 ```bash
-sudo dnf install ./statusbar-1.0.1-1.fc45.x86_64.rpm
+sudo dnf install ./statusbar-1.0.2-1.fc45.x86_64.rpm
 ```
 
 The Debian and RPM metadata live in `[package.metadata.deb]` and

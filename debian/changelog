@@ -1,3 +1,11 @@
+statusbar (1.0.2) unstable; urgency=medium
+
+  * Register tray items one at a time after their D-Bus setup completes and
+    recreate them when the StatusNotifierWatcher restarts, so the CPU, memory
+    and disk gauges keep their order after reboot.
+
+ -- Nebugodanesser <nebugodanesser@users.noreply.github.com>  Tue, 22 Dec 2026 18:45:00 +0300
+
 statusbar (1.0.1) unstable; urgency=medium
 
   * Start StatusBar automatically after package installation or upgrade when

@@ -15,6 +15,9 @@ use std::time::Duration;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Command {
     Quit,
+    /// Internal notification that the session's StatusNotifierWatcher
+    /// appeared or disappeared (not exposed through the control socket).
+    WatcherAvailable(bool),
 }
 
 pub struct InstanceGuard {

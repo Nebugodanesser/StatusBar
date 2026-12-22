@@ -499,12 +499,13 @@ dependencies = [
 
 [[package]]
 name = "statusbar"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "ksni",
  "libc",
  "tiny-skia",
  "toml",
+ "zbus",
 ]
 
 [[package]]

@@ -1,10 +1,14 @@
 //! StatusNotifierItem tray icons, menu and tooltips.
 
 use std::sync::mpsc::Sender;
+use std::thread;
+use std::time::Duration;
 
 use ksni::blocking::{Handle, TrayMethods};
 use ksni::menu::{StandardItem, SubMenu};
 use ksni::{MenuItem, ToolTip};
+use zbus::blocking::{Connection, MessageIterator};
+use zbus::message::Type as MessageType;
 
 use crate::control::Command;
 use crate::i18n::I18n;
@@ -13,10 +17,16 @@ use crate::tray_icons::{MetricKind, gauge_icons};
 
 pub type TrayHandle = Handle<Tray>;
 
-/// GNOME Shell inserts every new AppIndicator at the same panel index, so the
-/// item spawned last ends up leftmost. Spawn in reverse of the desired
-/// left-to-right order (CPU, memory, disk) to get that order in the top bar.
+const WATCHER_BUS_NAME: &str = "org.kde.StatusNotifierWatcher";
+
+/// GNOME Shell's AppIndicator extension adds every ready item at the same
+/// panel index, so the item added last ends up leftmost. Add items in reverse
+/// of the desired left-to-right order (CPU, memory, disk), and wait for each
+/// item to finish its asynchronous D-Bus setup and be inserted before
+/// registering the next one. Registering all three at once lets the extension
+/// process their proxy setup in arbitrary order after a reboot.
 const SPAWN_ORDER: [MetricKind; 3] = [MetricKind::Disk, MetricKind::Memory, MetricKind::Cpu];
+const SPAWN_GAP: Duration = Duration::from_millis(500);
 
 pub struct Tray {
     kind: MetricKind,
@@ -240,13 +250,18 @@ impl ksni::Tray for Tray {
     }
 }
 
+/// Spawn the three tray items in reverse visual order, pausing after each one
+/// so the host finishes adding it before the next item appears.
 pub fn spawn(
     snapshot: Snapshot,
     i18n: I18n,
     tx: Sender<Command>,
 ) -> Result<Vec<TrayHandle>, ksni::Error> {
     let mut handles = Vec::new();
-    for kind in SPAWN_ORDER {
+    for (index, kind) in SPAWN_ORDER.into_iter().enumerate() {
+        if index > 0 {
+            thread::sleep(SPAWN_GAP);
+        }
         let tray = Tray {
             kind,
             snapshot: snapshot.clone(),
@@ -264,6 +279,71 @@ pub fn spawn(
         }
     }
     Ok(handles)
+}
+
+/// Watch the session's StatusNotifierWatcher presence and forward changes to
+/// the daemon loop. A watcher restart (for example, GNOME Shell reloading the
+/// AppIndicator extension) re-registers existing items in arbitrary order, so
+/// the daemon stops and recreates the items with controlled spacing instead.
+pub fn watch_watcher(tx: Sender<Command>) {
+    let _ = thread::Builder::new()
+        .name("statusbar-watcher".into())
+        .spawn(move || {
+            if let Err(error) = monitor_watcher(&tx) {
+                eprintln!("statusbar: watcher monitor stopped: {error}");
+                let _ = tx.send(Command::WatcherAvailable(true));
+            }
+        });
+}
+
+fn monitor_watcher(tx: &Sender<Command>) -> Result<(), String> {
+    let connection = Connection::session().map_err(|error| error.to_string())?;
+    let dbus =
+        zbus::blocking::fdo::DBusProxy::new(&connection).map_err(|error| error.to_string())?;
+    let watcher_name: zbus::names::BusName<'_> = WATCHER_BUS_NAME
+        .try_into()
+        .map_err(|error: zbus::names::Error| error.to_string())?;
+
+    let rule = zbus::MatchRule::builder()
+        .msg_type(MessageType::Signal)
+        .sender("org.freedesktop.DBus")
+        .map_err(|error| error.to_string())?
+        .interface("org.freedesktop.DBus")
+        .map_err(|error| error.to_string())?
+        .member("NameOwnerChanged")
+        .map_err(|error| error.to_string())?
+        .add_arg(WATCHER_BUS_NAME)
+        .map_err(|error| error.to_string())?
+        .build();
+
+    let mut changes = MessageIterator::for_match_rule(rule, &connection, Some(4))
+        .map_err(|error| error.to_string())?;
+
+    let mut last_available = None;
+    let mut notify = |available: bool| {
+        if last_available != Some(available) {
+            last_available = Some(available);
+            let _ = tx.send(Command::WatcherAvailable(available));
+        }
+    };
+
+    notify(dbus.name_has_owner(watcher_name).unwrap_or(false));
+    for message in changes.by_ref() {
+        let Ok(message) = message else {
+            continue;
+        };
+        let Some(signal) = zbus::fdo::NameOwnerChanged::from_message(message) else {
+            continue;
+        };
+        let Ok(args) = signal.args() else {
+            continue;
+        };
+        // Use the owner recorded in each signal rather than querying the bus
+        // so every transition is delivered even if the watcher restarts
+        // again before this thread handles the previous event.
+        notify(args.new_owner().as_ref().is_some());
+    }
+    Ok(())
 }
 
 pub fn update(handles: &[TrayHandle], snapshot: Snapshot) {
@@ -369,6 +449,7 @@ mod tests {
             SPAWN_ORDER,
             [MetricKind::Disk, MetricKind::Memory, MetricKind::Cpu]
         );
+        assert_eq!(SPAWN_GAP, Duration::from_millis(500));
         assert_eq!(MetricKind::Cpu.ordering_index(), 10);
         assert_eq!(MetricKind::Memory.ordering_index(), 20);
         assert_eq!(MetricKind::Disk.ordering_index(), 30);

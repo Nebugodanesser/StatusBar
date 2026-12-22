@@ -100,6 +100,11 @@
   </developer>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.0.2" date="2026-12-22" type="stable">
+      <description>
+        <p>Keep the tray gauges in CPU, memory, disk order after reboot and when the AppIndicator extension restarts by registering the items sequentially and recreating them when the StatusNotifierWatcher reappears.</p>
+      </description>
+    </release>
     <release version="1.0.1" date="2026-12-22" type="stable">
       <description>
         <p>Start StatusBar immediately after package installation or upgrade when an active local graphical user session is available, while keeping the existing autostart entry for later logins.</p>
